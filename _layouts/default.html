@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: "en-US" }}">
+  <head>
+    <meta charset="UTF-8">
+
+{% seo %}
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="preload" href="https://fonts.googleapis.com/css?family=Open+Sans:400,700&display=swap" as="style" type="text/css" crossorigin>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#157878">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-zR20sIQv+upE+LHF4.D3Ef/ZR+9Im8EVnCZD+Drjt4k9LjDuhanWPGkphZYKYbFjcO2et+aiEyQmWz+6hDgc"   
+ crossorigin="anonymous" />
+    {% include head-custom.html %}
+  </head>
+  <body>
+    <a id="skip-to-content" href="#content">Skip to the content.</a>
+
+    <header class="page-header" role="banner">
+      <h1 class="project-name">{{ page.title | default: site.title | default: site.github.repository_name }}</h1>
+      <h2 class="project-tagline">{{ page.description | default: site.description | default: site.github.project_tagline }}</h2>
+      <!-- {% if site.github.is_project_page %}
+        <a href="{{ site.github.repository_url }}" class="btn">View on GitHub</a>
+      {% endif %} -->
+      {% if site.show_downloads %}
+        <a href="{{ site.github.zip_url }}" class="btn">Download .zip</a>
+        <a href="{{ site.github.tar_url }}" class="btn">Download .tar.gz</a>
+      {% endif %}
+
+      <div class="publication-authors">
+        <span class="author-block">
+          <a href="https://github.com/seelenbrecher/">Anab Maulana Barik</a>, 
+        </span>
+        <span class="author-block">
+          <a href="https://www.comp.nus.edu.sg/~whsu/">Wynne Hsu</a>,
+        </span>
+        <span class="author-block">
+          <a href="https://www.comp.nus.edu.sg/~leeml/">Mong-Li Lee</a>
+        </span>
+      </div>
+
+      <div class="is-size-5 publication-authors">
+        <span class="author-block">School of Computing, </span>
+        <span class="author-block">Institute of Data Science, </span>
+        <span class="author-block">Centre for Trusted Internet & Community</span><br>
+        <span class="author-block">National University of Singapore</span>
+        <br>
+      </div>
+
+      <div class="column has-text-centered">
+        <div class="publication-links">
+          <!-- PDF Link. -->
+          <span class="link-block">
+            <a href="https://dl.acm.org/doi/pdf/10.1145/3487553.3524622"
+               class="btn">
+              <span class="icon">
+                  <i class="fa-solid fa-file-pdf"></i>
+              </span>
+              <span>Paper</span>
+            </a>
+          </span>
+
+          <!-- Dataset Link. -->
+          <span class="link-block">
+           <a href="https://github.com/seelenbrecher/cgat-commonsense-fact-checking/tree/main"
+             class="btn">
+              <span class="icon">
+                  <i class="far fa-images"></i>
+              </span>
+              <span>Data & Code</span>
+              </a>                
+          </span>
+
+          <!-- Poster Link. -->
+          <span class="link-block">
+          <a href="https://github.com/seelenbrecher/cgat-commonsense-fact-checking/blob/main/cgat-poster.pdf" class="btn">
+            <span class="icon">
+                <i class="fas fa-chalkboard"></i>
+            </span>
+            <span>Poster</span>
+          </a>
+        </span>
+
+        </div>
+
+      </div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <section class="main-content">
+        <h1 class="title" href="#Abstract" aria-hidden="true"><span class="octicon octicon-link"></span></a>Abstract</h2>
+        <p>Existing fact verification methods employ pre-trained language
+          models such as BERT for the contextual representation of evidence
+          sentences. However, such representations do not take into account
+          commonsense knowledge and these methods often conclude that
+          there is not enough information to predict whether a claim is supported or refuted by the evidence sentences. In this work, we propose a framework called CGAT that incorporates external knowledge from ConceptNet to enrich the contextual representations of
+          evidence sentences. We employ graph attention models to propagate the information among the evidence sentences before predicting the veracity of the claim. Experiment results on the benchmark
+          FEVER dataset and UKP Snopes Corpus indicate that the proposed
+          approach leads to higher accuracy and FEVER score compared to
+          state-of-the-art claim verification methods.
+          </p>
+      </section>
+      <section class="main-content">
+        <h1 class="title" href="#method" aria-hidden="true"><span class="octicon octicon-link"></span></a>CGAT</h2>
+        <p>We present Commonsense Graph Attention Network (CGAT) that incorporates commonsense knowledge into the claim verification process.
+          CGAT utilizes the ConceptNet knowledge graph which captures relations between the various words and phrases.
+          CGAT has a graph-based encoder module to inject commonsense knowledge into the representations obtained from some a pre-trained language model.
+          CGAT also has a reasoning module to propagate information among the evidence sentences.
+        </p>
+        <img src="images/cgat-framework.png">
+        
+        <h3>Step 1: Knowledge Encoder Module</h3>
+        <ul>
+          <li>We use BERT to obtain contextual representation.</li>
+          <li>We construct phrase-level graph G<sub>phrase</sub>:</li>
+          <ul>
+            <li>Each node is a phrase that correspond to a concept in ConceptNet</li>
+            <li>Each edge depicts the k-hop semantic relations between the corresponding concepts in the ConceptNet</li>
+          </ul>
+          <li>We use GAT to learn a knowledge-aware representation</li>
+          
+        </ul>
+        <img src="images/cgat-knowledge-encoder-module.png">
+        
+        <h3>Step 2: Evidence Reasoning Module</h3>
+        <ul>
+          <li>The evidence reasoning module aims to propagate information among evidence sentences</li>
+          <li>We start to construct a fully-connected graph G<sub>evidence</sub></li>
+            <ul>
+              <li>Node is the a claim-sentence pair representation</li>
+              <li>Node is connected to all other nodes in the graph</li>
+            </ul>
+          <li>We perform GAT to propagate information among evidence and finally obtain the final representation of evidence sentence</li>
+        </ul>
+        <img src="images/cgat-evidence-reasoning-module.png">
+        
+        
+        <h3>Step 3: Claim Veracity Verification</h3>
+        <ul>
+          <li>We aggregate the evidence representations using an element-wise max operation</li>
+          <li>We pass the aggregated representation through linear layer with 3 output nodes followed by a softmax function to obtain the probabilities of each label</li>
+          <li>Claim label is the label with the highest probability</li>
+        </ul>
+      </section>
+
+      <section class="main-content">
+        <h1 class="title" href="#experiment" aria-hidden="true"><span class="octicon octicon-link"></span></a>Experiment</h2>
+        <p>CGAT achieves the highest FEVER score, demonstrating that augmenting the evidence sentences with commonsense knowledge from the ConceptNet increases the inference ability of CGAT</p>
+        <img src="images/cgat-result-fever.png">
+        <p>CGAT also outperforms the other methods on UKP Snopes Corpus by a large margin for all the metrics, indicating its robustness.</p>
+        <img src="images/cgat-result-snopes.png">
+      </section>
+
+      <section class="main-content align-left">
+        <h1 class="title" href="#bibtex" aria-hidden="true"><span class="octicon octicon-link"></span></a>BibText</h2>
+        <pre><code>@inproceedings{barik2022incorporating,
+  title={Incorporating external knowledge for evidence-based fact verification},
+  author={Barik, Anab Maulana and Hsu, Wynne and Lee, Mong Li},
+  booktitle={Companion Proceedings of the Web Conference 2022},
+  pages={429--437},
+  year={2022}
+}</code></pre>
+      </section>
+
+
+      <footer class="site-footer">
+        {% if site.github.is_project_page %}
+          <span class="site-footer-owner"><a href="{{ site.github.repository_url }}">{{ site.github.repository_name }}</a> is maintained by <a href="{{ site.github.owner_url }}">{{ site.github.owner_name }}</a>.</span>
+        {% endif %}
+        <span class="site-footer-credits">This page was generated by <a href="https://pages.github.com">GitHub Pages</a>.</span>
+      </footer>
+    </main>
+  </body>
+</html>
